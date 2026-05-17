@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Investor — MARCSFUNDHANG</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0D0F14;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #151820;
+            border-bottom: 1px solid #1E2530;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #F0B429;
+            letter-spacing: 1px;
+        }
+
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid #1E2530;
+            color: #8B95A1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-logout:hover {
+            border-color: #FF4D4D;
+            color: #FF4D4D;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #151820;
+            border-right: 1px solid #1E2530;
+            padding: 1.5rem 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: #8B95A1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar a:hover {
+            color: #fff;
+            background: #1E2530;
+        }
+
+        .sidebar a.active {
+            color: #F0B429;
+            border-left-color: #F0B429;
+            background: #1a1f2e;
+        }
+
+        .sidebar .section-title {
+            padding: 0.5rem 1.5rem;
+            color: #4a5568;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+
+        .main {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .page-sub {
+            color: #8B95A1;
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-card {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: #8B95A1;
+            font-size: 0.82rem;
+            margin-bottom: 0.4rem;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: #0D0F14;
+            border: 1px solid #1E2530;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border 0.2s;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #F0B429;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .investor-id-preview {
+            background: #0D0F14;
+            border: 1px solid #F0B429;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: #F0B429;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .investor-id-preview span {
+            color: #8B95A1;
+            font-size: 0.8rem;
+            font-weight: 400;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.9rem;
+            background: #F0B429;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-submit:hover {
+            background: #d4a017;
+        }
+
+        .btn-submit:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            background: #2a1a1a;
+            border: 1px solid #FF4D4D;
+            color: #FF4D4D;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-msg {
+            background: #0a2a1a;
+            border: 1px solid #00C896;
+            color: #00C896;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .note {
+            background: #1a1f2e;
+            border: 1px solid #1E2530;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: #8B95A1;
+            font-size: 0.82rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="logo">MARCSFUNDHANG</div>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <span style="color:#8B95A1;font-size:0.85rem;" id="adminName">Admin</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="sidebar">
+            <div class="section-title">Main</div>
+            <a href="admin-dashboard.html">📊 Overview</a>
+            <a href="admin.html">👥 All Investors</a>
+            <a href="admin-add-client.html" class="active">➕ Add Investor</a>
+            <div class="section-title">Tools</div>
+            <a href="admin-announcements.html">📢 Announcements</a>
+            <a href="admin-import.html">📤 Import CSV</a>
+            <a href="admin-export.html">📥 Export Data</a>
+            <a href="admin-reports.html">📜 Report History</a>
+        </div>
+
+        <div class="main">
+            <div class="page-title">Add New Investor</div>
+            <div class="page-sub">Create a new investor account. They will receive a welcome email to set their
+                password.</div>
+
+            <div class="form-card">
+                <div class="investor-id-preview">
+                    <span>Auto-generated Investor ID</span>
+                    <span id="investorIdPreview">Loading...</span>
+                </div>
+
+                <div class="note">
+                    📧 The investor will receive an email to set their password after you create their account.
+                </div>
+
+                <div class="error-msg" id="errorMsg"></div>
+                <div class="success-msg" id="successMsg"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="fullName" placeholder="e.g. Rahul Sharma" />
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="email" placeholder="investor@email.com" />
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number *</label>
+                        <input type="tel" id="phone" placeholder="e.g. 9876543210" />
+                    </div>
+                    <div class="form-group">
+                        <label>Invested Amount (₹) *</label>
+                        <input type="number" id="investedAmount" placeholder="e.g. 100000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Investment Date *</label>
+                        <input type="date" id="investmentDate" />
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Current Value (₹)</label>
+                        <input type="number" id="currentValue" placeholder="Same as invested if new" />
+                    </div>
+                    <div class="form-group full">
+                        <label>Notes (Internal — investor won't see this)</label>
+                        <textarea id="notes" placeholder="Any internal notes about this investor..."></textarea>
+                    </div>
+                </div>
+
+                <button class="btn-submit" id="submitBtn" onclick="addInvestor()">
+                    Create Investor Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkAuth() {
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) { window.location.href = 'index.html'; return; }
+            const { data: profile } = await db.from('profiles').select('role, full_name').eq('id', session.user.id).single();
+            if (!profile || profile.role !== 'admin') { window.location.href = 'index.html'; return; }
+            document.getElementById('adminName').textContent = profile.full_name || 'Admin';
+            generateInvestorId();
+        }
+
+        async function generateInvestorId() {
+            const { data } = await db.from('profiles').select('investor_id').eq('role', 'client');
+            const count = (data ? data.length : 0) + 1;
+            const id = 'MFH-' + String(count).padStart(3, '0');
+            document.getElementById('investorIdPreview').textContent = id;
+            return id;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg; el.style.display = 'block';
+            document.getElementById('successMsg').style.display = 'none';
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('successMsg');
+            el.textContent = msg; el.style.display = 'block';
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        async function addInvestor() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const investedAmount = parseFloat(document.getElementById('investedAmount').value);
+            const investmentDate = document.getElementById('investmentDate').value;
+            const currentValue = parseFloat(document.getElementById('currentValue').value) || investedAmount;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!fullName || !email || !phone || !investedAmount || !investmentDate) {
+                showError('Please fill in all required fields.'); return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Creating account...';
+
+            try {
+                const investorId = await generateInvestorId();
+
+                // Create auth user — emailRedirectTo sends them to set-password.html
+                const { data: authData, error: authError } = await db.auth.signUp({
+                    email,
+                    password: Math.random().toString(36).slice(-10),
+                    options: {
+                        emailRedirectTo: window.location.origin + '/set-password.html'
+                    }
+                });
+
+                if (authError) { showError('Error creating account: ' + authError.message); btn.disabled = false; btn.textContent = 'Create Investor Account'; return; }
+
+                const userId = authData.user.id;
+
+                // Insert profile
+                const { error: profileError } = await db.from('profiles').insert({
+                    id: userId, investor_id: investorId, full_name: fullName,
+                    email, phone, role: 'client', is_active: true, notes
+                });
+
+                if (profileError) { showError('Error saving profile: ' + profileError.message); btn.disabled = false; btn.textContent = 'Create Investor Account'; return; }
+
+                // Insert portfolio
+                const { error: portfolioError } = await db.from('portfolios').insert({
+                    client_id: userId, invested_amount: investedAmount,
+                    current_value: currentValue, investment_date: investmentDate,
+                    monthly_return: 0
+                });
+
+                if (portfolioError) { showError('Error saving portfolio: ' + portfolioError.message); btn.disabled = false; btn.textContent = 'Create Investor Account'; return; }
+
+                // Insert first transaction
+                await db.from('transactions').insert({
+                    client_id: userId, date: investmentDate,
+                    type: 'Deposit', amount: investedAmount,
+                    current_value_snapshot: currentValue,
+                    remark: 'Initial investment'
+                });
+
+                showSuccess(`✅ Investor ${investorId} created successfully! Welcome email sent to ${email}`);
+                btn.textContent = 'Create Another';
+                btn.disabled = false;
+                btn.onclick = () => window.location.reload();
+
+                // Clear form
+                document.getElementById('fullName').value = '';
+                document.getElementById('email').value = '';
+                document.getElementById('phone').value = '';
+                document.getElementById('investedAmount').value = '';
+                document.getElementById('investmentDate').value = '';
+                document.getElementById('currentValue').value = '';
+                document.getElementById('notes').value = '';
+
+            } catch (err) {
+                showError('Something went wrong: ' + err.message);
+                btn.disabled = false;
+                btn.textContent = 'Create Investor Account';
+            }
+        }
+
+        async function logout() {
+            await db.auth.signOut();
+            window.location.href = 'index.html';
+        }
+
+        checkAuth();
+    </script>
+
+</body>
+
+</html>

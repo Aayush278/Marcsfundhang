@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MARCSFUNDHANG — Login</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0D0F14;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #F0B429;
+            letter-spacing: 2px;
+            margin-bottom: 0.4rem;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #8B95A1;
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            color: #8B95A1;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: #0D0F14;
+            border: 1px solid #1E2530;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input:focus {
+            border-color: #F0B429;
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 3rem;
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 1rem;
+            top: 0.75rem;
+            cursor: pointer;
+            color: #8B95A1;
+            font-size: 0.85rem;
+            background: none;
+            border: none;
+            color: #8B95A1;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.85rem;
+            background: #F0B429;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 1rem;
+        }
+
+        .btn-login:hover {
+            background: #d4a017;
+        }
+
+        .forgot {
+            text-align: center;
+            color: #8B95A1;
+            font-size: 0.85rem;
+        }
+
+        .forgot a {
+            color: #F0B429;
+            text-decoration: none;
+        }
+
+        .forgot a:hover {
+            text-decoration: underline;
+        }
+
+        .error-msg {
+            background: #2a1a1a;
+            border: 1px solid #FF4D4D;
+            color: #FF4D4D;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-msg {
+            background: #0a2a1a;
+            border: 1px solid #00C896;
+            color: #00C896;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+        <div class="logo">MARCSFUNDHANG</div>
+        <div class="tagline">Manage your investments, simply.</div>
+
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="success-msg" id="successMsg"></div>
+
+        <div id="loginForm">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="you@example.com" />
+
+            <label>Password</label>
+            <div class="password-wrap">
+                <input type="password" id="password" placeholder="Enter your password" />
+                <button class="toggle-pw" onclick="togglePassword()">Show</button>
+            </div>
+
+            <button class="btn-login" onclick="login()">Login</button>
+
+            <div class="forgot">
+                <a href="#" onclick="showForgot()">Forgot Password?</a>
+            </div>
+        </div>
+
+        <div id="forgotForm" style="display:none;">
+            <label>Enter your email to reset password</label>
+            <input type="email" id="resetEmail" placeholder="you@example.com" />
+            <button class="btn-login" onclick="resetPassword()">Send Reset Link</button>
+            <div class="forgot">
+                <a href="#" onclick="showLogin()">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const pw = document.getElementById('password');
+            const btn = document.querySelector('.toggle-pw');
+            if (pw.type === 'password') {
+                pw.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                pw.type = 'password';
+                btn.textContent = 'Show';
+            }
+        }
+
+        function showForgot() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('forgotForm').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('forgotForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+            document.getElementById('successMsg').style.display = 'none';
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('successMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showError('Please enter your email and password.');
+                return;
+            }
+
+            const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                showError('Invalid email or password. Please try again.');
+                return;
+            }
+
+            // Check profile
+            const { data: profile } = await db
+                .from('profiles')
+                .select('role, is_active')
+                .eq('id', data.user.id)
+                .single();
+
+            if (!profile) {
+                showError('Account not found. Contact admin.');
+                return;
+            }
+
+            if (!profile.is_active) {
+                showError('Your account has been suspended. Contact MARCSFUNDHANG.');
+                await db.auth.signOut();
+                return;
+            }
+
+            if (profile.role === 'admin') {
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        async function resetPassword() {
+            const email = document.getElementById('resetEmail').value.trim();
+            if (!email) {
+                showError('Please enter your email.');
+                return;
+            }
+
+            const { error } = await db.auth.resetPasswordForEmail(email);
+            if (error) {
+                showError('Something went wrong. Try again.');
+            } else {
+                showSuccess('Password reset link sent! Check your email.');
+            }
+        }
+    </script>
+
+</body>
+
+</html>

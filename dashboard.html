@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Portfolio — MARCSFUNDHANG</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="supabase.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0D0F14;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #151820;
+            border-bottom: 1px solid #1E2530;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #F0B429;
+            letter-spacing: 1px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-user {
+            color: #8B95A1;
+            font-size: 0.85rem;
+        }
+
+        .nav-id {
+            color: #F0B429;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid #1E2530;
+            color: #8B95A1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-logout:hover {
+            border-color: #FF4D4D;
+            color: #FF4D4D;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0;
+        }
+
+        .nav-links a {
+            padding: 0.5rem 1rem;
+            color: #8B95A1;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .nav-links a.active {
+            color: #F0B429;
+            border-bottom-color: #F0B429;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ANNOUNCEMENT */
+        .announcement {
+            background: #1a1f2e;
+            border: 1px solid #2563a8;
+            border-radius: 10px;
+            padding: 0.85rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .ann-content {
+            flex: 1;
+        }
+
+        .ann-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #7B8FFF;
+            margin-bottom: 0.2rem;
+        }
+
+        .ann-body {
+            color: #8B95A1;
+            font-size: 0.85rem;
+        }
+
+        .ann-close {
+            color: #8B95A1;
+            cursor: pointer;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .ann-close:hover {
+            color: #fff;
+        }
+
+        /* WELCOME */
+        .welcome {
+            margin-bottom: 1.5rem;
+        }
+
+        .welcome-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .welcome-sub {
+            color: #8B95A1;
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.2rem;
+        }
+
+        .stat-label {
+            color: #8B95A1;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .stat-value.gold {
+            color: #F0B429;
+        }
+
+        .stat-value.green {
+            color: #00C896;
+        }
+
+        .stat-value.red {
+            color: #FF4D4D;
+        }
+
+        .stat-value.white {
+            color: #fff;
+        }
+
+        .stat-sub {
+            color: #8B95A1;
+            font-size: 0.75rem;
+            margin-top: 0.3rem;
+        }
+
+        /* CHART */
+        .chart-card {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 260px;
+        }
+
+        /* TRANSACTIONS */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .table-wrap {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            overflow: hidden;
+            overflow-x: auto;
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th {
+            background: #1E2530;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.78rem;
+            color: #8B95A1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #1E2530;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #1a1f2e;
+        }
+
+        .type-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .type-deposit {
+            background: #0a2a1a;
+            color: #00C896;
+        }
+
+        .type-withdrawal {
+            background: #2a1a1a;
+            color: #FF4D4D;
+        }
+
+        .type-return {
+            background: #1a1a2e;
+            color: #7B8FFF;
+        }
+
+        .type-bonus {
+            background: #2a2a0a;
+            color: #F0B429;
+        }
+
+        .loading {
+            color: #8B95A1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* PROFILE CARD */
+        .profile-card {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .profile-field {}
+
+        .profile-label {
+            color: #8B95A1;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.3rem;
+        }
+
+        .profile-value {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">MARCSFUNDHANG</div>
+        <div class="nav-right">
+            <div>
+                <div class="nav-user" id="navName">Loading...</div>
+                <div class="nav-id" id="navId"></div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- ANNOUNCEMENT BANNER -->
+        <div class="announcement" id="announcementBanner">
+            <div class="ann-content">
+                <div class="ann-title" id="annTitle"></div>
+                <div class="ann-body" id="annBody"></div>
+            </div>
+            <span class="ann-close"
+                onclick="document.getElementById('announcementBanner').style.display='none'">✕</span>
+        </div>
+
+        <!-- WELCOME -->
+        <div class="welcome">
+            <div class="welcome-title">Welcome back, <span id="welcomeName">Investor</span>! 👋</div>
+            <div class="welcome-sub">Here's your portfolio performance as of today.</div>
+        </div>
+
+        <!-- PORTFOLIO STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Invested</div>
+                <div class="stat-value gold" id="statInvested">₹0</div>
+                <div class="stat-sub" id="statDate">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Current Value</div>
+                <div class="stat-value white" id="statCurrent">₹0</div>
+                <div class="stat-sub" id="statUpdated">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Profit / Loss</div>
+                <div class="stat-value" id="statProfit">₹0</div>
+                <div class="stat-sub" id="statProfitPct">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Growth %</div>
+                <div class="stat-value" id="statGrowth">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Monthly Return</div>
+                <div class="stat-value green" id="statMonthly">₹0</div>
+            </div>
+        </div>
+
+        <!-- GROWTH CHART -->
+        <div class="chart-card">
+            <div class="chart-title">📈 Portfolio Growth</div>
+            <div class="chart-wrap">
+                <canvas id="growthChart"></canvas>
+            </div>
+        </div>
+
+        <!-- PROFILE CARD -->
+        <div class="section-title">👤 Your Profile</div>
+        <div class="profile-card">
+            <div class="profile-field">
+                <div class="profile-label">Investor ID</div>
+                <div class="profile-value" id="profileId">-</div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">Full Name</div>
+                <div class="profile-value" id="profileName">-</div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">Email</div>
+                <div class="profile-value" id="profileEmail">-</div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">Mobile</div>
+                <div class="profile-value" id="profilePhone">-</div>
+            </div>
+            <div class="profile-field">
+                <div class="profile-label">Member Since</div>
+                <div class="profile-value" id="profileSince">-</div>
+            </div>
+        </div>
+
+        <!-- TRANSACTION HISTORY -->
+        <div class="section-title">🧾 Transaction History</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount (₹)</th>
+                        <th>Portfolio Value</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody id="txTable">
+                    <tr>
+                        <td colspan="5" class="loading">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let chartInstance = null;
+
+        async function checkAuth() {
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) { window.location.href = 'index.html'; return; }
+
+            const { data: profile } = await db
+                .from('profiles')
+                .select('*')
+                .eq('id', session.user.id)
+                .single();
+
+            if (!profile) { window.location.href = 'index.html'; return; }
+            if (profile.role === 'admin') { window.location.href = 'admin-dashboard.html'; return; }
+            if (!profile.is_active) {
+                await db.auth.signOut();
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('navName').textContent = profile.full_name || 'Investor';
+            document.getElementById('navId').textContent = profile.investor_id || '';
+            document.getElementById('welcomeName').textContent = (profile.full_name || 'Investor').split(' ')[0];
+            document.getElementById('profileId').textContent = profile.investor_id || '-';
+            document.getElementById('profileName').textContent = profile.full_name || '-';
+            document.getElementById('profileEmail').textContent = profile.email || '-';
+            document.getElementById('profilePhone').textContent = profile.phone || '-';
+            document.getElementById('profileSince').textContent = new Date(profile.created_at).toLocaleDateString('en-IN');
+
+            loadPortfolio(session.user.id);
+            loadTransactions(session.user.id);
+            loadAnnouncement();
+        }
+
+        async function loadPortfolio(userId) {
+            const { data: port } = await db
+                .from('portfolios')
+                .select('*')
+                .eq('client_id', userId)
+                .single();
+
+            if (!port) return;
+
+            const profit = (port.current_value || 0) - (port.invested_amount || 0);
+            const growth = port.invested_amount
+                ? ((profit / port.invested_amount) * 100).toFixed(2) : '0.00';
+            const isProfit = profit >= 0;
+
+            document.getElementById('statInvested').textContent = '₹' + (port.invested_amount || 0).toLocaleString('en-IN');
+            document.getElementById('statDate').textContent = port.investment_date
+                ? 'Since ' + new Date(port.investment_date).toLocaleDateString('en-IN') : '-';
+            document.getElementById('statCurrent').textContent = '₹' + (port.current_value || 0).toLocaleString('en-IN');
+            document.getElementById('statUpdated').textContent = port.last_updated
+                ? 'Updated ' + new Date(port.last_updated).toLocaleDateString('en-IN') : '-';
+            document.getElementById('statProfit').textContent = (isProfit ? '+₹' : '-₹') + Math.abs(profit).toLocaleString('en-IN');
+            document.getElementById('statProfit').className = 'stat-value ' + (isProfit ? 'green' : 'red');
+            document.getElementById('statProfitPct').textContent = (isProfit ? '+' : '') + growth + '%';
+            document.getElementById('statGrowth').textContent = (isProfit ? '+' : '') + growth + '%';
+            document.getElementById('statGrowth').className = 'stat-value ' + (isProfit ? 'green' : 'red');
+            document.getElementById('statMonthly').textContent = '₹' + (port.monthly_return || 0).toLocaleString('en-IN');
+        }
+
+        async function loadTransactions(userId) {
+            const { data } = await db
+                .from('transactions')
+                .select('*')
+                .eq('client_id', userId)
+                .order('date', { ascending: false });
+
+            const tbody = document.getElementById('txTable');
+            if (!data || !data.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading">No transactions yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(t => {
+                const typeClass = {
+                    'Deposit': 'type-deposit',
+                    'Withdrawal': 'type-withdrawal',
+                    'Return Update': 'type-return',
+                    'Bonus': 'type-bonus'
+                }[t.type] || '';
+                return `<tr>
+          <td>${new Date(t.date).toLocaleDateString('en-IN')}</td>
+          <td><span class="type-badge ${typeClass}">${t.type}</span></td>
+          <td>₹${(t.amount || 0).toLocaleString('en-IN')}</td>
+          <td>₹${(t.current_value_snapshot || 0).toLocaleString('en-IN')}</td>
+          <td style="color:#8B95A1">${t.remark || '-'}</td>
+        </tr>`;
+            }).join('');
+
+            // Build chart from transactions
+            buildChart(data);
+        }
+
+        function buildChart(transactions) {
+            const sorted = [...transactions].reverse();
+            const labels = sorted.map(t => new Date(t.date).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }));
+            const values = sorted.map(t => t.current_value_snapshot || 0);
+
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Portfolio Value (₹)',
+                        data: values,
+                        borderColor: '#00C896',
+                        backgroundColor: 'rgba(0, 200, 150, 0.08)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#00C896',
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => '₹' + ctx.raw.toLocaleString('en-IN')
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#8B95A1', font: { size: 11 } },
+                            grid: { color: '#1E2530' }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#8B95A1', font: { size: 11 },
+                                callback: (v) => '₹' + v.toLocaleString('en-IN')
+                            },
+                            grid: { color: '#1E2530' }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadAnnouncement() {
+            const { data } = await db
+                .from('announcements')
+                .select('*')
+                .eq('is_active', true)
+                .order('created_at', { ascending: false })
+                .limit(1);
+
+            if (data && data.length) {
+                document.getElementById('annTitle').textContent = '📢 ' + data[0].title;
+                document.getElementById('annBody').textContent = data[0].body;
+                document.getElementById('announcementBanner').style.display = 'flex';
+            }
+        }
+
+        async function logout() {
+            await db.auth.signOut();
+            window.location.href = 'index.html';
+        }
+
+        checkAuth();
+    </script>
+
+</body>
+
+</html>

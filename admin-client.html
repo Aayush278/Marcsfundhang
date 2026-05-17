@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Investor Detail MARCSFUNDHANG</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0D0F14;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #151820;
+            border-bottom: 1px solid #1E2530;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #F0B429;
+            letter-spacing: 1px;
+        }
+
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid #1E2530;
+            color: #8B95A1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-logout:hover {
+            border-color: #FF4D4D;
+            color: #FF4D4D;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #151820;
+            border-right: 1px solid #1E2530;
+            padding: 1.5rem 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: #8B95A1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar a:hover {
+            color: #fff;
+            background: #1E2530;
+        }
+
+        .sidebar a.active {
+            color: #F0B429;
+            border-left-color: #F0B429;
+            background: #1a1f2e;
+        }
+
+        .sidebar .section-title {
+            padding: 0.5rem 1.5rem;
+            color: #4a5568;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+
+        .main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #8B95A1;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #F0B429;
+        }
+
+        .investor-header {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .investor-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .investor-id {
+            color: #F0B429;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .investor-meta {
+            color: #8B95A1;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-gold {
+            background: #F0B429;
+            color: #000;
+        }
+
+        .btn-gold:hover {
+            background: #d4a017;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #1E2530;
+            color: #8B95A1;
+        }
+
+        .btn-outline:hover {
+            border-color: #F0B429;
+            color: #F0B429;
+        }
+
+        .btn-danger {
+            background: #2a1a1a;
+            border: 1px solid #FF4D4D;
+            color: #FF4D4D;
+        }
+
+        .btn-danger:hover {
+            background: #FF4D4D;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: #0a2a1a;
+            border: 1px solid #00C896;
+            color: #00C896;
+        }
+
+        .btn-success:hover {
+            background: #00C896;
+            color: #000;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.2rem;
+        }
+
+        .stat-label {
+            color: #8B95A1;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .stat-value.gold {
+            color: #F0B429;
+        }
+
+        .stat-value.green {
+            color: #00C896;
+        }
+
+        .stat-value.red {
+            color: #FF4D4D;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: #fff;
+        }
+
+        label {
+            display: block;
+            color: #8B95A1;
+            font-size: 0.82rem;
+            margin-bottom: 0.4rem;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            background: #0D0F14;
+            border: 1px solid #1E2530;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border 0.2s;
+            font-family: 'Segoe UI', sans-serif;
+            margin-bottom: 1rem;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #F0B429;
+        }
+
+        .table-wrap {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1E2530;
+            padding: 0.7rem 1rem;
+            text-align: left;
+            font-size: 0.78rem;
+            color: #8B95A1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #1E2530;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #1a1f2e;
+        }
+
+        .type-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .type-deposit {
+            background: #0a2a1a;
+            color: #00C896;
+        }
+
+        .type-withdrawal {
+            background: #2a1a1a;
+            color: #FF4D4D;
+        }
+
+        .type-return {
+            background: #1a1a2e;
+            color: #7B8FFF;
+        }
+
+        .type-bonus {
+            background: #2a2a0a;
+            color: #F0B429;
+        }
+
+        .success-msg {
+            background: #0a2a1a;
+            border: 1px solid #00C896;
+            color: #00C896;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .error-msg {
+            background: #2a1a1a;
+            border: 1px solid #FF4D4D;
+            color: #FF4D4D;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .badge {
+            padding: 0.25rem 0.65rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #0a2a1a;
+            color: #00C896;
+        }
+
+        .badge-red {
+            background: #2a1a1a;
+            color: #FF4D4D;
+        }
+
+        .loading {
+            color: #8B95A1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="logo">MARCSFUNDHANG</div>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <span style="color:#8B95A1;font-size:0.85rem;" id="adminName">Admin</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="sidebar">
+            <div class="section-title">Main</div>
+            <a href="admin-dashboard.html">📊 Overview</a>
+            <a href="admin.html" class="active">👥 All Investors</a>
+            <a href="admin-add-client.html">➕ Add Investor</a>
+            <div class="section-title">Tools</div>
+            <a href="admin-announcements.html">📢 Announcements</a>
+            <a href="admin-import.html">📤 Import CSV</a>
+            <a href="admin-export.html">📥 Export Data</a>
+            <a href="admin-reports.html">📜 Report History</a>
+        </div>
+
+        <div class="main">
+            <a href="admin.html" class="back-btn">← Back to All Investors</a>
+
+            <!-- INVESTOR HEADER -->
+            <div class="investor-header">
+                <div>
+                    <div class="investor-id" id="investorId">Loading...</div>
+                    <div class="investor-name" id="investorName">Loading...</div>
+                    <div class="investor-meta" id="investorMeta">Loading...</div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" onclick="toggleEdit()">✏️ Edit Info</button>
+                    <button class="btn btn-danger" id="suspendBtn" onclick="toggleSuspend()">🚫 Suspend</button>
+                    <button class="btn btn-danger" onclick="deleteInvestor()">🗑️ Delete</button>
+                </div>
+            </div>
+
+            <!-- PORTFOLIO STATS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Invested Amount</div>
+                    <div class="stat-value gold" id="statInvested">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Current Value</div>
+                    <div class="stat-value" id="statCurrent">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Profit / Loss</div>
+                    <div class="stat-value" id="statProfit">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Growth %</div>
+                    <div class="stat-value" id="statGrowth">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Monthly Return</div>
+                    <div class="stat-value" id="statMonthly">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Last Updated</div>
+                    <div class="stat-value" style="font-size:0.95rem;" id="statUpdated">-</div>
+                </div>
+            </div>
+
+            <!-- UPDATE + TRANSACTION FORMS -->
+            <div class="grid-2">
+                <!-- UPDATE PORTFOLIO VALUE -->
+                <div class="card">
+                    <div class="card-title">💰 Update Portfolio Value</div>
+                    <div class="success-msg" id="updateSuccess"></div>
+                    <div class="error-msg" id="updateError"></div>
+                    <label>New Current Value (₹)</label>
+                    <input type="number" id="newValue" placeholder="e.g. 125000" />
+                    <label>Monthly Return (₹)</label>
+                    <input type="number" id="newMonthly" placeholder="e.g. 5000" />
+                    <label>Date</label>
+                    <input type="date" id="updateDate" />
+                    <label>Remark</label>
+                    <input type="text" id="updateRemark" placeholder="e.g. April returns updated" />
+                    <button class="btn btn-gold" style="width:100%;" onclick="updatePortfolio()">Update Value</button>
+                </div>
+
+                <!-- ADD TRANSACTION -->
+                <div class="card">
+                    <div class="card-title">📝 Add Transaction</div>
+                    <div class="success-msg" id="txSuccess"></div>
+                    <div class="error-msg" id="txError"></div>
+                    <label>Transaction Type</label>
+                    <select id="txType">
+                        <option value="Deposit">Deposit</option>
+                        <option value="Withdrawal">Withdrawal</option>
+                        <option value="Return Update">Return Update</option>
+                        <option value="Bonus">Bonus</option>
+                    </select>
+                    <label>Amount (₹)</label>
+                    <input type="number" id="txAmount" placeholder="e.g. 10000" />
+                    <label>Date</label>
+                    <input type="date" id="txDate" />
+                    <label>Remark</label>
+                    <input type="text" id="txRemark" placeholder="e.g. Monthly SIP" />
+                    <button class="btn btn-gold" style="width:100%;margin-top:0.5rem;" onclick="addTransaction()">Add
+                        Transaction</button>
+                </div>
+            </div>
+
+            <!-- EDIT INFO FORM (hidden by default) -->
+            <div class="card" id="editCard" style="display:none;margin-bottom:1.5rem;">
+                <div class="card-title">✏️ Edit Investor Info</div>
+                <div class="success-msg" id="editSuccess"></div>
+                <label>Full Name</label>
+                <input type="text" id="editName" />
+                <label>Mobile Number</label>
+                <input type="text" id="editPhone" />
+                <label>Notes</label>
+                <textarea id="editNotes"></textarea>
+                <button class="btn btn-gold" onclick="saveEdit()">Save Changes</button>
+            </div>
+
+            <!-- TRANSACTION HISTORY -->
+            <div style="margin-top:1.5rem;">
+                <div style="font-size:1rem;font-weight:600;margin-bottom:1rem;">📜 Transaction History</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Portfolio Value</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txTable">
+                            <tr>
+                                <td colspan="5" class="loading">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const clientId = params.get('id');
+        let investorData = null;
+        let portfolioData = null;
+
+        async function checkAuth() {
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) { window.location.href = 'index.html'; return; }
+            const { data: profile } = await db.from('profiles').select('role, full_name').eq('id', session.user.id).single();
+            if (!profile || profile.role !== 'admin') { window.location.href = 'index.html'; return; }
+            document.getElementById('adminName').textContent = profile.full_name || 'Admin';
+            if (!clientId) { window.location.href = 'admin.html'; return; }
+            loadInvestor();
+        }
+
+        async function loadInvestor() {
+            const { data: inv } = await db.from('profiles').select('*').eq('id', clientId).single();
+            const { data: port } = await db.from('portfolios').select('*').eq('client_id', clientId).single();
+            investorData = inv;
+            portfolioData = port;
+            renderInvestor();
+            loadTransactions();
+        }
+
+        function renderInvestor() {
+            const inv = investorData;
+            const port = portfolioData || {};
+            document.getElementById('investorId').textContent = inv.investor_id || '-';
+            document.getElementById('investorName').textContent = inv.full_name || '-';
+            document.getElementById('investorMeta').innerHTML = `
+        📧 ${inv.email || '-'} &nbsp;|&nbsp; 📞 ${inv.phone || '-'} &nbsp;|&nbsp;
+        📅 Member since ${new Date(inv.created_at).toLocaleDateString('en-IN')} &nbsp;|&nbsp;
+        <span class="badge ${inv.is_active ? 'badge-green' : 'badge-red'}">${inv.is_active ? 'Active' : 'Suspended'}</span>
+        ${inv.notes ? `<br>📝 ${inv.notes}` : ''}
+      `;
+            const profit = (port.current_value || 0) - (port.invested_amount || 0);
+            const growth = port.invested_amount ? ((profit / port.invested_amount) * 100).toFixed(2) : '0.00';
+            document.getElementById('statInvested').textContent = '₹' + (port.invested_amount || 0).toLocaleString('en-IN');
+            document.getElementById('statCurrent').textContent = '₹' + (port.current_value || 0).toLocaleString('en-IN');
+            document.getElementById('statProfit').textContent = (profit >= 0 ? '+₹' : '-₹') + Math.abs(profit).toLocaleString('en-IN');
+            document.getElementById('statProfit').className = 'stat-value ' + (profit >= 0 ? 'green' : 'red');
+            document.getElementById('statGrowth').textContent = (profit >= 0 ? '+' : '') + growth + '%';
+            document.getElementById('statGrowth').className = 'stat-value ' + (profit >= 0 ? 'green' : 'red');
+            document.getElementById('statMonthly').textContent = '₹' + (port.monthly_return || 0).toLocaleString('en-IN');
+            document.getElementById('statUpdated').textContent = port.last_updated ? new Date(port.last_updated).toLocaleDateString('en-IN') : '-';
+            const suspendBtn = document.getElementById('suspendBtn');
+            suspendBtn.textContent = inv.is_active ? '🚫 Suspend' : '✅ Activate';
+            suspendBtn.className = inv.is_active ? 'btn btn-danger' : 'btn btn-success';
+            document.getElementById('editName').value = inv.full_name || '';
+            document.getElementById('editPhone').value = inv.phone || '';
+            document.getElementById('editNotes').value = inv.notes || '';
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('updateDate').value = today;
+            document.getElementById('txDate').value = today;
+        }
+
+        async function loadTransactions() {
+            const { data } = await db.from('transactions').select('*').eq('client_id', clientId).order('date', { ascending: false });
+            const tbody = document.getElementById('txTable');
+            if (!data || !data.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading">No transactions yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(t => {
+                const typeClass = {
+                    'Deposit': 'type-deposit', 'Withdrawal': 'type-withdrawal',
+                    'Return Update': 'type-return', 'Bonus': 'type-bonus'
+                }[t.type] || '';
+                return `<tr>
+          <td>${new Date(t.date).toLocaleDateString('en-IN')}</td>
+          <td><span class="type-badge ${typeClass}">${t.type}</span></td>
+          <td>₹${(t.amount || 0).toLocaleString('en-IN')}</td>
+          <td>₹${(t.current_value_snapshot || 0).toLocaleString('en-IN')}</td>
+          <td style="color:#8B95A1">${t.remark || '-'}</td>
+        </tr>`;
+            }).join('');
+        }
+
+        async function updatePortfolio() {
+            const newValue = parseFloat(document.getElementById('newValue').value);
+            const monthly = parseFloat(document.getElementById('newMonthly').value) || 0;
+            const date = document.getElementById('updateDate').value;
+            const remark = document.getElementById('updateRemark').value.trim();
+            if (!newValue || !date) { showMsg('updateError', 'Please fill in value and date.'); return; }
+            const { error } = await db.from('portfolios').update({
+                current_value: newValue, monthly_return: monthly, last_updated: new Date().toISOString()
+            }).eq('client_id', clientId);
+            if (error) { showMsg('updateError', error.message); return; }
+            await db.from('transactions').insert({
+                client_id: clientId, date, type: 'Return Update',
+                amount: newValue - (portfolioData?.current_value || 0),
+                current_value_snapshot: newValue, remark: remark || 'Portfolio value updated'
+            });
+            await db.from('audit_log').insert({
+                client_id: clientId, action: 'UPDATE_VALUE',
+                old_value: String(portfolioData?.current_value),
+                new_value: String(newValue)
+            });
+            showMsg('updateSuccess', '✅ Portfolio value updated successfully!');
+            loadInvestor();
+        }
+
+        async function addTransaction() {
+            const type = document.getElementById('txType').value;
+            const amount = parseFloat(document.getElementById('txAmount').value);
+            const date = document.getElementById('txDate').value;
+            const remark = document.getElementById('txRemark').value.trim();
+            if (!amount || !date) { showMsg('txError', 'Please fill in amount and date.'); return; }
+            const { error } = await db.from('transactions').insert({
+                client_id: clientId, date, type, amount,
+                current_value_snapshot: portfolioData?.current_value || 0,
+                remark
+            });
+            if (error) { showMsg('txError', error.message); return; }
+            await db.from('audit_log').insert({
+                client_id: clientId, action: 'ADD_TRANSACTION',
+                new_value: JSON.stringify({ type, amount, date, remark })
+            });
+            showMsg('txSuccess', '✅ Transaction added!');
+            loadTransactions();
+        }
+
+        function toggleEdit() {
+            const card = document.getElementById('editCard');
+            card.style.display = card.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function saveEdit() {
+            const name = document.getElementById('editName').value.trim();
+            const phone = document.getElementById('editPhone').value.trim();
+            const notes = document.getElementById('editNotes').value.trim();
+            const { error } = await db.from('profiles').update({ full_name: name, phone, notes }).eq('id', clientId);
+            if (error) { alert('Error: ' + error.message); return; }
+            showMsg('editSuccess', '✅ Investor info updated!');
+            loadInvestor();
+        }
+
+        async function toggleSuspend() {
+            const action = investorData.is_active ? 'suspend' : 'activate';
+            if (!confirm(`Are you sure you want to ${action} this investor?`)) return;
+            await db.from('profiles').update({ is_active: !investorData.is_active }).eq('id', clientId);
+            loadInvestor();
+        }
+
+        async function deleteInvestor() {
+            if (!confirm('⚠️ Are you sure you want to PERMANENTLY DELETE this investor? This cannot be undone.')) return;
+            if (!confirm('This will delete ALL their data including portfolio and transactions. Continue?')) return;
+            await db.from('transactions').delete().eq('client_id', clientId);
+            await db.from('portfolios').delete().eq('client_id', clientId);
+            await db.from('profiles').delete().eq('id', clientId);
+            window.location.href = 'admin.html';
+        }
+
+        function showMsg(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 4000);
+        }
+
+        async function logout() {
+            await db.auth.signOut();
+            window.location.href = 'index.html';
+        }
+
+        checkAuth();
+    </script>
+
+</body>
+
+</html>

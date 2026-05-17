@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard — MARCSFUNDHANG</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0D0F14;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #151820;
+            border-bottom: 1px solid #1E2530;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #F0B429;
+            letter-spacing: 1px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-admin {
+            color: #8B95A1;
+            font-size: 0.85rem;
+        }
+
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid #1E2530;
+            color: #8B95A1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            border-color: #FF4D4D;
+            color: #FF4D4D;
+        }
+
+        /* SIDEBAR */
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #151820;
+            border-right: 1px solid #1E2530;
+            padding: 1.5rem 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: #8B95A1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar a:hover {
+            color: #fff;
+            background: #1E2530;
+        }
+
+        .sidebar a.active {
+            color: #F0B429;
+            border-left-color: #F0B429;
+            background: #1a1f2e;
+        }
+
+        .sidebar .section-title {
+            padding: 0.5rem 1.5rem;
+            color: #4a5568;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .page-sub {
+            color: #8B95A1;
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+        }
+
+        /* STAT CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .stat-label {
+            color: #8B95A1;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-value.gold {
+            color: #F0B429;
+        }
+
+        .stat-value.green {
+            color: #00C896;
+        }
+
+        .stat-value.red {
+            color: #FF4D4D;
+        }
+
+        /* QUICK ACTIONS */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .action-btn:hover {
+            border-color: #F0B429;
+            background: #1a1f2e;
+        }
+
+        .action-btn .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-btn .label {
+            font-size: 0.85rem;
+            color: #8B95A1;
+        }
+
+        /* RECENT TABLE */
+        .section-title-lg {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .table-wrap {
+            background: #151820;
+            border: 1px solid #1E2530;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1E2530;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.8rem;
+            color: #8B95A1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #1E2530;
+            color: #fff;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #1a1f2e;
+        }
+
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #0a2a1a;
+            color: #00C896;
+        }
+
+        .badge-red {
+            background: #2a1a1a;
+            color: #FF4D4D;
+        }
+
+        .positive {
+            color: #00C896;
+        }
+
+        .negative {
+            color: #FF4D4D;
+        }
+
+        /* LOADING */
+        .loading {
+            color: #8B95A1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">MARCSFUNDHANG</div>
+        <div class="nav-right">
+            <span class="nav-admin" id="adminName">Admin</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="section-title">Main</div>
+            <a href="admin-dashboard.html" class="active">📊 Overview</a>
+            <a href="admin.html">👥 All Investors</a>
+            <a href="admin-add-client.html">➕ Add Investor</a>
+            <div class="section-title">Tools</div>
+            <a href="admin-announcements.html">📢 Announcements</a>
+            <a href="admin-import.html">📤 Import CSV</a>
+            <a href="admin-export.html">📥 Export Data</a>
+            <a href="admin-reports.html">📜 Report History</a>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main">
+            <div class="page-title">Admin Overview</div>
+            <div class="page-sub">Welcome back! Here's your portfolio summary.</div>
+
+            <!-- STAT CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total AUM</div>
+                    <div class="stat-value gold" id="totalAUM">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Investors</div>
+                    <div class="stat-value" id="totalInvestors">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Investors</div>
+                    <div class="stat-value green" id="activeInvestors">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Suspended</div>
+                    <div class="stat-value red" id="suspendedInvestors">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Returns Given</div>
+                    <div class="stat-value green" id="totalReturns">Loading...</div>
+                </div>
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="section-title-lg">Quick Actions</div>
+            <div class="actions-grid" style="margin-bottom:2rem;">
+                <a href="admin-add-client.html" class="action-btn">
+                    <div class="icon">➕</div>
+                    <div class="label">Add Investor</div>
+                </a>
+                <a href="admin.html" class="action-btn">
+                    <div class="icon">👥</div>
+                    <div class="label">View All Investors</div>
+                </a>
+                <a href="admin-announcements.html" class="action-btn">
+                    <div class="icon">📢</div>
+                    <div class="label">Post Announcement</div>
+                </a>
+                <a href="admin-export.html" class="action-btn">
+                    <div class="icon">📥</div>
+                    <div class="label">Export Data</div>
+                </a>
+                <a href="admin-reports.html" class="action-btn">
+                    <div class="icon">📜</div>
+                    <div class="label">View Reports</div>
+                </a>
+            </div>
+
+            <!-- RECENT INVESTORS -->
+            <div class="section-title-lg">Recently Updated Portfolios</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Investor ID</th>
+                            <th>Name</th>
+                            <th>Invested</th>
+                            <th>Current Value</th>
+                            <th>Growth</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTable">
+                        <tr>
+                            <td colspan="6" class="loading">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check auth
+        async function checkAuth() {
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+            const { data: profile } = await db.from('profiles').select('role, full_name').eq('id', session.user.id).single();
+            if (!profile || profile.role !== 'admin') {
+                window.location.href = 'index.html';
+                return;
+            }
+            document.getElementById('adminName').textContent = profile.full_name || 'Admin';
+            loadStats();
+            loadRecentInvestors();
+        }
+
+        // Load stats
+        async function loadStats() {
+            const { data: portfolios } = await db.from('portfolios').select('current_value, invested_amount');
+            const { data: profiles } = await db.from('profiles').select('is_active').eq('role', 'client');
+
+            if (portfolios) {
+                const totalAUM = portfolios.reduce((sum, p) => sum + (p.current_value || 0), 0);
+                const totalInvested = portfolios.reduce((sum, p) => sum + (p.invested_amount || 0), 0);
+                const totalReturns = totalAUM - totalInvested;
+                document.getElementById('totalAUM').textContent = '₹' + totalAUM.toLocaleString('en-IN');
+                document.getElementById('totalReturns').textContent = '₹' + totalReturns.toLocaleString('en-IN');
+            }
+
+            if (profiles) {
+                const active = profiles.filter(p => p.is_active).length;
+                const suspended = profiles.filter(p => !p.is_active).length;
+                document.getElementById('totalInvestors').textContent = profiles.length;
+                document.getElementById('activeInvestors').textContent = active;
+                document.getElementById('suspendedInvestors').textContent = suspended;
+            }
+        }
+
+        // Load recent investors
+        async function loadRecentInvestors() {
+            const { data } = await db
+                .from('portfolios')
+                .select('*, profiles(investor_id, full_name, is_active)')
+                .order('last_updated', { ascending: false })
+                .limit(10);
+
+            const tbody = document.getElementById('recentTable');
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="loading">No investors yet. Add your first investor!</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(p => {
+                const profit = (p.current_value || 0) - (p.invested_amount || 0);
+                const growth = p.invested_amount ? ((profit / p.invested_amount) * 100).toFixed(2) : 0;
+                const isActive = p.profiles?.is_active;
+                return `
+          <tr onclick="window.location.href='admin-client.html?id=${p.client_id}'" style="cursor:pointer;">
+            <td>${p.profiles?.investor_id || '-'}</td>
+            <td>${p.profiles?.full_name || '-'}</td>
+            <td>₹${(p.invested_amount || 0).toLocaleString('en-IN')}</td>
+            <td>₹${(p.current_value || 0).toLocaleString('en-IN')}</td>
+            <td class="${profit >= 0 ? 'positive' : 'negative'}">${profit >= 0 ? '+' : ''}${growth}%</td>
+            <td><span class="badge ${isActive ? 'badge-green' : 'badge-red'}">${isActive ? 'Active' : 'Suspended'}</span></td>
+          </tr>
+        `;
+            }).join('');
+        }
+
+        async function logout() {
+            await db.auth.signOut();
+            window.location.href = 'index.html';
+        }
+
+        checkAuth();
+    </script>
+
+</body>
+
+</html>
