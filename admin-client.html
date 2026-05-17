@@ -680,17 +680,47 @@
             const date = document.getElementById('txDate').value;
             const remark = document.getElementById('txRemark').value.trim();
             if (!amount || !date) { showMsg('txError', 'Please fill in amount and date.'); return; }
+
+            // Update portfolio amounts based on transaction type
+            let newInvested = portfolioData?.invested_amount || 0;
+            let newCurrentValue = portfolioData?.current_value || 0;
+
+            if (type === 'Deposit') {
+                newInvested = newInvested + amount;
+                newCurrentValue = newCurrentValue + amount;
+            } else if (type === 'Withdrawal') {
+                newInvested = newInvested - amount;
+                newCurrentValue = newCurrentValue - amount;
+            } else if (type === 'Bonus') {
+                newCurrentValue = newCurrentValue + amount;
+            }
+
+            // Update portfolio table if deposit or withdrawal or bonus
+            if (type === 'Deposit' || type === 'Withdrawal' || type === 'Bonus') {
+                const { error: portError } = await db.from('portfolios').update({
+                    invested_amount: newInvested,
+                    current_value: newCurrentValue,
+                    last_updated: new Date().toISOString()
+                }).eq('client_id', clientId);
+                if (portError) { showMsg('txError', portError.message); return; }
+            }
+
+            // Insert transaction record
             const { error } = await db.from('transactions').insert({
                 client_id: clientId, date, type, amount,
-                current_value_snapshot: portfolioData?.current_value || 0,
+                current_value_snapshot: newCurrentValue,
                 remark
             });
             if (error) { showMsg('txError', error.message); return; }
+
             await db.from('audit_log').insert({
                 client_id: clientId, action: 'ADD_TRANSACTION',
-                new_value: JSON.stringify({ type, amount, date, remark })
+                old_value: JSON.stringify({ invested: portfolioData?.invested_amount, current: portfolioData?.current_value }),
+                new_value: JSON.stringify({ type, amount, invested: newInvested, current: newCurrentValue })
             });
-            showMsg('txSuccess', '✅ Transaction added!');
+
+            showMsg('txSuccess', '✅ Transaction added and portfolio updated!');
+            loadInvestor();
             loadTransactions();
         }
 
